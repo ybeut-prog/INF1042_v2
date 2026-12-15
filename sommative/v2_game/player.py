@@ -7,6 +7,8 @@ from settings import *
 class Player:
 
     def __init__(self, x, color, controls, facing, character_type="standard"):
+        self.can_fireball = character_type != "burrower"
+        self.can_use_gravity = character_type != "burrower"
 
         self.rect = pygame.Rect(x, GROUND - 90, 50, 90)
         self.character_type = character_type
@@ -35,12 +37,16 @@ class Player:
         self.burrow_timer = 0
         self.burrow_cooldown = 0
 
+
         # Lunge ability
         self.lunge_timer = 0
         self.lunge_cooldown = 0
-        self.velocity_y = 0
+        self.velocity_y = 3
         self.on_ground = True
         self.facing = facing
+        self.lunge_damage = 20
+        self.lunge_range = 65
+        self.lunge_has_hit = False
 
         # Animation
         self.walk_frame = 0
@@ -71,10 +77,10 @@ class Player:
             self.cooldown = 25
 
     def gravity_special(self):
-
-        if self.special_cooldown == 0:
-            self.low_gravity_timer = SPECIAL_DURATION
-            self.special_cooldown = SPECIAL_COOLDOWN
+        if self.can_use_gravity:
+            if self.special_cooldown == 0:
+                self.low_gravity_timer = SPECIAL_DURATION
+                self.special_cooldown = SPECIAL_COOLDOWN
 
     # Burrow underground
     def burrow(self):
@@ -92,6 +98,8 @@ class Player:
             self.burrow_cooldown = BURROW_COOLDOWN
 
             self.rect.bottom = GROUND
+            self.is_burrowing = False
+            self.is_burrow_attack_timer = 15
 
     # Lunge forward
     def lunge(self):
@@ -105,21 +113,23 @@ class Player:
         ):
             self.lunge_timer = LUNGE_DURATION
             self.lunge_cooldown = LUNGE_COOLDOWN
+            self.lunge_has_hit = False
 
     def shoot_fireball(self):
+        if self.can_fireball:
 
-        if self.fireball_cooldown == 0 and not self.blocking:
+            if self.fireball_cooldown == 0 and not self.blocking:
 
-            self.fireball_cooldown = 60
+                self.fireball_cooldown = 60
 
-            return Fireball(
-                self.rect.centerx,
-                self.rect.centery,
-                self.facing,
-                self
-            )
+                return Fireball(
+                    self.rect.centerx,
+                    self.rect.centery,
+                    self.facing,
+                    self
+                )
 
-        return None
+            return None
 
     def update(self, keys):
 
@@ -165,10 +175,12 @@ class Player:
             self.burrow_timer -= 1
 
             if keys[self.controls["left"]]:
-                self.rect.x -= 3
+
+                self.rect.x -= 10
 
             if keys[self.controls["right"]]:
-                self.rect.x += 3
+
+                self.rect.x += 10
 
             self.rect.left = max(0, self.rect.left)
             self.rect.right = min(WIDTH, self.rect.right)
@@ -225,7 +237,9 @@ class Player:
 
     def draw(self, screen):
         # Draw underground character
+
         if self.is_burrowed:
+
             pygame.draw.ellipse(
                 screen,
                 (110, 75, 45),
@@ -238,12 +252,64 @@ class Player:
                 (self.rect.centerx, GROUND - 5),
                 7
             )
+            '''
+        # Draw underground character
+        if self.is_burrowed:
+            # Brown transparent hitbox
+            hitbox_surface = pygame.Surface(
+                (self.burrow_attack_range * 2, 50),
+                pygame.SRCALPHA
+            )
+
+            pygame.draw.rect(
+                hitbox_surface,
+                (139, 69, 19, 120),
+                (0, 0, self.burrow_attack_range * 2, 50)
+            )
+
+            screen.blit(
+                hitbox_surface,
+                (self.rect.centerx - self.burrow_attack_range, GROUND - 25)
+            )
+
+            # Underground body
+            pygame.draw.ellipse(
+                screen,
+                (110, 75, 45),
+                (self.rect.centerx - 30, GROUND - 12, 60, 24)
+            )
+
+            pygame.draw.circle(
+                screen,
+                (145, 100, 55),
+                (self.rect.centerx, GROUND - 5),
+                7
+            )
+            '''
+            return
 
             return
 
+
         x = self.rect.centerx
         bottom = self.rect.bottom
+        # Brown transparent burrow hitbox
+        if self.character_type == "burrower" and self.is_burrowed:
+            hitbox_surface = pygame.Surface(
+                (self.burrow_attack_range * 2, 50),
+                pygame.SRCALPHA
+            )
 
+            pygame.draw.rect(
+                hitbox_surface,
+                (139, 69, 19, 120),
+                (0, 0, self.burrow_attack_range * 2, 50)
+            )
+
+            screen.blit(
+                hitbox_surface,
+                (self.rect.centerx - self.burrow_attack_range, GROUND - 25)
+            )
         # Colours
         body_color = self.color
         skin_color = (255, 205, 160)
@@ -292,19 +358,23 @@ class Player:
         )
 
         # Arms
+        if self.character_type == "burrower":
+            arm_length = 80
+        else:
+            arm_length = 65
         if self.attack_timer > 0 and self.attack_type == "punch":
 
             # Punching arm
             pygame.draw.line(
                 screen, body_color,
                 (x, shoulder_y),
-                (x + direction * 43, shoulder_y - 5),
+                (x + direction * arm_length, shoulder_y - 5),
                 11
             )
 
             pygame.draw.circle(
                 screen, skin_color,
-                (x + direction * 43, shoulder_y - 5), 7
+                (x + direction * arm_length, shoulder_y - 5), 7
             )
 
             # Other arm

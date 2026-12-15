@@ -22,61 +22,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0000475564319786" />
-      <entry key="MS500" value="1.1391779564611704" />
-      <entry key="S2" value="1.8333303581794773" />
-      <entry key="S5" value="2.3705199356633093" />
-      <entry key="S10" value="2.647570655506475" />
-      <entry key="S30" value="2.872846283989432" />
-      <entry key="S60" value="2.9453244634657" />
-      <entry key="M2" value="3.142378057488707" />
-      <entry key="M5" value="3.9498561662718554" />
-      <entry key="M10" value="4.693139261120738" />
-      <entry key="M15" value="5.049731611067199" />
-      <entry key="M30" value="5.48021658029679" />
-      <entry key="H1" value="5.727864876998092" />
-      <entry key="H2" value="5.860724987357519" />
-      <entry key="H4" value="5.9295415380804855" />
-      <entry key="D1" value="5.988141243831347" />
-      <entry key="W1" value="5.998303037147873" />
+      <entry key="MS100" value="1.7900413118633771" />
+      <entry key="MS500" value="1.9539620795629435" />
+      <entry key="S2" value="2.0745944570342822" />
+      <entry key="S5" value="2.717695532531098" />
+      <entry key="S10" value="3.4743633065782764" />
+      <entry key="S30" value="4.543211165594036" />
+      <entry key="S60" value="5.086109415374127" />
+      <entry key="M2" value="5.476886495355939" />
+      <entry key="M5" value="5.818998277878094" />
+      <entry key="M10" value="7.212209148552494" />
+      <entry key="M15" value="10.866604208781759" />
+      <entry key="M30" value="29.31571276467852" />
+      <entry key="H1" value="64.40749750424642" />
+      <entry key="H2" value="102.4421453253179" />
+      <entry key="H4" value="131.30156764014703" />
+      <entry key="D1" value="162.72614075739673" />
+      <entry key="W1" value="168.93853950124972" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
       <entry key="MS500" value="0.0" />
       <entry key="S2" value="0.0" />
-      <entry key="S5" value="0.0" />
-      <entry key="S10" value="0.0" />
-      <entry key="S30" value="0.0" />
-      <entry key="S60" value="0.0" />
-      <entry key="M2" value="0.0" />
-      <entry key="M5" value="0.0" />
-      <entry key="M10" value="0.0" />
-      <entry key="M15" value="0.0" />
-      <entry key="M30" value="0.0" />
-      <entry key="H1" value="0.0" />
-      <entry key="H2" value="0.0" />
-      <entry key="H4" value="0.0" />
-      <entry key="D1" value="0.0" />
-      <entry key="W1" value="0.0" />
+      <entry key="S5" value="6.097E-321" />
+      <entry key="S10" value="1.2526439567795365E-160" />
+      <entry key="S30" value="1.0175734557010219E-53" />
+      <entry key="S60" value="5.5078122887705516E-27" />
+      <entry key="M2" value="1.284398885822772E-13" />
+      <entry key="M5" value="1.3479307033475126E-5" />
+      <entry key="M10" value="0.0063588727011493484" />
+      <entry key="M15" value="0.049502142119127256" />
+      <entry key="M30" value="0.3853639034395829" />
+      <entry key="H1" value="1.075216067007075" />
+      <entry key="H2" value="1.7960085528786214" />
+      <entry key="H4" value="2.3212119767270174" />
+      <entry key="D1" value="2.874441730696525" />
+      <entry key="W1" value="2.981732778345004" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9075629161585586" />
-      <entry key="MS500" value="1.117574353703463" />
-      <entry key="S2" value="1.8230951971084841" />
-      <entry key="S5" value="2.3643997216642476" />
-      <entry key="S10" value="2.6439467308079063" />
-      <entry key="S30" value="2.871480423107897" />
-      <entry key="S60" value="2.944538332964752" />
-      <entry key="M2" value="3.1413212826005443" />
-      <entry key="M5" value="3.948173029663735" />
-      <entry key="M10" value="4.691708444291636" />
-      <entry key="M15" value="5.048588734261441" />
-      <entry key="M30" value="5.47953092936686" />
-      <entry key="H1" value="5.7274891752835355" />
-      <entry key="H2" value="5.8605283146648475" />
-      <entry key="H4" value="5.929440916672602" />
-      <entry key="D1" value="5.988124149263482" />
-      <entry key="W1" value="5.998300587031665" />
+      <entry key="MS100" value="1.2560073698085963" />
+      <entry key="MS500" value="1.793702212934751" />
+      <entry key="S2" value="2.0161361761507623" />
+      <entry key="S5" value="2.6462364702820365" />
+      <entry key="S10" value="3.409239076227472" />
+      <entry key="S30" value="4.508012098210554" />
+      <entry key="S60" value="5.065357223215394" />
+      <entry key="M2" value="5.465423757359248" />
+      <entry key="M5" value="5.814062470710986" />
+      <entry key="M10" value="7.215044267414504" />
+      <entry key="M15" value="10.91157919544408" />
+      <entry key="M30" value="29.693271212224886" />
+      <entry key="H1" value="65.47401252948887" />
+      <entry key="H2" value="104.23142323696572" />
+      <entry key="H4" value="133.61855965053402" />
+      <entry key="D1" value="165.5997297572982" />
+      <entry key="W1" value="171.9201463250789" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -88,30 +88,30 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;Python.main.executor&quot;: &quot;Run&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
-    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
-    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/home/yonas/Work/INF1042_v2/sommative/v2_game&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;python.packages.toolwindow.project.migrated.to.right.top.v2&quot;: &quot;true&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable&quot;,
-    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "Python.main.executor": "Run",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
+    "git-widget-placeholder": "main",
+    "junie.onboarding.icon.badge.shown": "true",
+    "last_opened_file_path": "/home/yonas/Work/INF1042_v2/sommative/v4_game",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.jshint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.jshint": "",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "python.packages.toolwindow.project.migrated.to.right.top.v2": "true",
+    "settings.editor.selected.configurable": "com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable",
+    "to.speed.mode.migration.done": "true"
   }
-}</component>
+}]]></component>
   <component name="RunManager">
     <configuration name="main" type="PythonConfigurationType" factoryName="Python" nameIsGenerated="true">
       <module name="v2_game" />
@@ -159,7 +159,12 @@
       <workItem from="1796689548282" duration="111000" />
       <workItem from="1797130077760" duration="984000" />
       <workItem from="1797168326464" duration="605000" />
-      <workItem from="1797285530898" duration="3922000" />
+      <workItem from="1797285530898" duration="5442000" />
+      <workItem from="1797294874283" duration="83000" />
+      <workItem from="1797295126753" duration="929000" />
+      <workItem from="1797299193008" duration="80000" />
+      <workItem from="1797303305196" duration="2756000" />
+      <workItem from="1797368696131" duration="5566000" />
     </task>
     <servers />
   </component>
@@ -167,6 +172,6 @@
     <option name="version" value="3" />
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
-    <SUITE FILE_PATH="coverage/v2_game$main.coverage" NAME="main Coverage Results" MODIFIED="1797292977459" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
+    <SUITE FILE_PATH="coverage/v2_game$main.coverage" NAME="main Coverage Results" MODIFIED="1797374382549" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
   </component>
 </project>

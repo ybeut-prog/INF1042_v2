@@ -3,12 +3,15 @@ import pygame
 import sys
 pygame.init()
 
+print("To move: \nPlayer One: WASD, \nPlayer Two: Arrow Keys\nBurrower 1: Z to burrow, X to lunge\nBurrower 2: N to burrow, M to lunge"
+      "\nStandard 1: Q to fireball, E to reduce gravity \nStandard 2: O to fireball, I to reduce gravity")
 def choose_character(player_number):
 
     while True:
         print(f"\nPLAYER {player_number}: Choose your fighter")
-        print("1. Standard Fighter")
-        print("2. Burrower")
+        print("1. Standard Fighter, pick 1")
+        print("2. Burrower, pick 2")
+        print("3. Single Player, pick 3")
 
         choice = input("Your choice: ").strip()
 
@@ -22,12 +25,16 @@ def choose_character(player_number):
 
 
 
+
 p1_type = choose_character(1)
 p2_type = choose_character(2)
 
 
 from settings import *
 from player import Player, Fireball
+
+
+
 
 # Initialize
 FONT, SMALL_FONT = create_fonts()
@@ -36,6 +43,10 @@ screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("Ultimate Fighters")
 
 clock = pygame.time.Clock()
+# LOAD DUMMY PNG
+character_img = pygame.image.load("images/Dummy.png").convert_alpha()
+character_img = pygame.transform.scale(character_img, (100, 120))
+
 
 # Player 1
 p1 = Player(
@@ -55,7 +66,7 @@ p1 = Player(
 
 # Player 2
 p2 = Player(
-    650,
+    WIDTH -190,
     RED,
     {
         "left": pygame.K_LEFT,
@@ -90,6 +101,7 @@ def health_bar(x, y, health, color):
         color,
         (x, y, max(0, 300 * health / 100), 25)
     )
+
 
 
 # Normal attack collision
@@ -183,7 +195,8 @@ def reset_game():
     p2.health = 100
 
     p1.rect.topleft = (200, GROUND - 90)
-    p2.rect.topleft = (650, GROUND - 90)
+    p2.rect.topleft = (WIDTH-190, GROUND - 90)
+
 
     for player in [p1, p2]:
         player.is_burrowed = False
@@ -220,6 +233,7 @@ running = True
 while running:
 
     clock.tick(FPS)
+
 
     screen.fill(BG)
 
@@ -282,12 +296,15 @@ while running:
 
             if event.key == pygame.K_m:
                 p2.lunge()
+            # Player 1 Burrower attack
+
 
         # Restart
         if event.type == pygame.KEYDOWN and game_over:
 
             if event.key == pygame.K_r:
                 reset_game()
+                game_over = False
 
     # Update game
     if not game_over:
@@ -296,6 +313,18 @@ while running:
 
         p1.update(keys)
         p2.update(keys)
+        # Player 1 lunge damage
+        if p1.lunge_timer > 0 and not p1.lunge_has_hit:
+            if abs(p1.rect.centerx - p2.rect.centerx) < p1.lunge_range:
+                p2.health -= p1.lunge_damage
+                p1.lunge_has_hit = True
+
+        # Player 2 lunge damage
+        if p2.lunge_timer > 0 and not p2.lunge_has_hit:
+            if abs(p2.rect.centerx - p1.rect.centerx) < p2.lunge_range:
+                p1.health -= p2.lunge_damage
+                p2.lunge_has_hit = True
+
 
         # Face opponent
         p1.facing = 1 if p1.rect.centerx < p2.rect.centerx else -1
@@ -311,13 +340,14 @@ while running:
 
         # Check winner
         if p1.health <= 0:
-
-            winner = "PLAYER 2 WINS!"
+            winner_2 =+ 1
+            winner = f"PLAYER 2 WINS!, points of player 2:{winner_2}, points of player 1:{winner_1}"
             game_over = True
 
-        if p2.health <= 0:
 
-            winner = "PLAYER 1 WINS!"
+        if p2.health <= 0:
+            winner_1 = + 1
+            winner = f"PLAYER 1 WINS!, points of player 2:{winner_2}, points of player 1:{winner_1}"
             game_over = True
 
     # Arena
@@ -329,19 +359,20 @@ while running:
 
     # Health bars
     health_bar(40, 30, p1.health, BLUE)
-    health_bar(560, 30, p2.health, RED)
+    health_bar(WIDTH-340, 30, p2.health, RED)
 
     screen.blit(
-        SMALL_FONT.render("PLAYER 1", True, WHITE),
+        SMALL_FONT.render("PLAYER 1", True, ORANGE),
         (40, 5)
     )
 
     screen.blit(
-        SMALL_FONT.render("PLAYER 2", True, WHITE),
-        (750, 5)
+        SMALL_FONT.render("PLAYER 2", True, ORANGE),
+        (WIDTH-180, 5)
     )
 
     # Special ability indicators
+
     if p1.low_gravity_timer > 0:
 
         screen.blit(
@@ -353,7 +384,7 @@ while running:
 
         screen.blit(
             SMALL_FONT.render("LOW GRAVITY!", True, CYAN),
-            (750, 65)
+            (WIDTH-250, 65)
         )
 
     # Draw fighters
@@ -384,10 +415,10 @@ while running:
         restart = SMALL_FONT.render(
             "Press R to restart",
             True,
-            WHITE
+            ORANGE
         )
 
-        screen.blit(restart, (370, 260))
+        screen.blit(restart, (740, 260))
 
     pygame.display.flip()
 

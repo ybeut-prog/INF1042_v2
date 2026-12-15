@@ -1,9 +1,10 @@
 
 import pygame
-
+winner_1= 0
+winner_2= 0
 # Screen settings
-WIDTH = 900
-HEIGHT = 550
+WIDTH = 1800
+HEIGHT = 900
 FPS = 60
 
 # Colors
@@ -35,15 +36,16 @@ SPECIAL_DURATION = 180
 SPECIAL_COOLDOWN = 300
 
 # Burrower settings
-BURROW_DURATION = 50
-BURROW_COOLDOWN = 240
+BURROW_DURATION = 20
+BURROW_COOLDOWN = 40
 
 # Lunge settings
-LUNGE_DISTANCE = 14
+LUNGE_DISTANCE = 30
 LUNGE_DURATION = 10
 LUNGE_COOLDOWN = 120
 
 def create_fonts():
     font = pygame.font.SysFont(None, 45)
-    small_font = pygame.font.SysFont(None, 28)
+    small_font = pygame.font.SysFont(None, 45)
     return font, small_font
+arm_length = 65
