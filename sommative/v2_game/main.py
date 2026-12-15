@@ -1,8 +1,30 @@
 
 import pygame
 import sys
-
 pygame.init()
+
+def choose_character(player_number):
+
+    while True:
+        print(f"\nPLAYER {player_number}: Choose your fighter")
+        print("1. Standard Fighter")
+        print("2. Burrower")
+
+        choice = input("Your choice: ").strip()
+
+        if choice == "1":
+            return "standard"
+
+        elif choice == "2":
+            return "burrower"
+
+        print("Invalid choice. Enter 1 or 2.")
+
+
+
+p1_type = choose_character(1)
+p2_type = choose_character(2)
+
 
 from settings import *
 from player import Player, Fireball
@@ -23,9 +45,12 @@ p1 = Player(
         "left": pygame.K_a,
         "right": pygame.K_d,
         "jump": pygame.K_w,
-        "block": pygame.K_s
+        "block": pygame.K_s,
+        "burrow": pygame.K_z,
+        "lunge": pygame.K_x
     },
-    1
+    1,
+    p1_type
 )
 
 # Player 2
@@ -36,9 +61,12 @@ p2 = Player(
         "left": pygame.K_LEFT,
         "right": pygame.K_RIGHT,
         "jump": pygame.K_UP,
-        "block": pygame.K_DOWN
+        "block": pygame.K_DOWN,
+        "burrow": pygame.K_n,
+        "lunge": pygame.K_m
     },
     -1,
+    p2_type
 )
 
 # Game variables
@@ -69,19 +97,29 @@ def check_attack(attacker, defender):
 
     if attacker.attack_timer == 8:
 
-        reach = 65 if attacker.attack_type == "punch" else 85
+        if defender.is_burrowed:
+            return
+
+        reach = (
+            attacker.punch_reach
+            if attacker.attack_type == "punch"
+            else attacker.kick_reach
+        )
+
+        damage = (
+            attacker.punch_damage
+            if attacker.attack_type == "punch"
+            else attacker.kick_damage
+        )
 
         if attacker.facing == 1:
-
             hitbox = pygame.Rect(
                 attacker.rect.right,
                 attacker.rect.y + 15,
                 reach,
                 65
             )
-
         else:
-
             hitbox = pygame.Rect(
                 attacker.rect.left - reach,
                 attacker.rect.y + 15,
@@ -91,25 +129,13 @@ def check_attack(attacker, defender):
 
         if hitbox.colliderect(defender.rect):
 
-            damage = 10 if attacker.attack_type == "punch" else 15
-
             if defender.blocking:
                 damage = 2
 
-            defender.health = max(
-                0,
-                defender.health - damage
-            )
-
+            defender.health = max(0, defender.health - damage)
             defender.hit_flash = 8
 
-            # Knockback
             defender.rect.x += attacker.facing * 25
-
-            defender.rect.left = max(0, defender.rect.left)
-            defender.rect.right = min(WIDTH, defender.rect.right)
-
-
 # Fireball collision
 def update_fireballs():
 
@@ -124,8 +150,8 @@ def update_fireballs():
             defender = p1
 
         # Hit opponent
-        if fireball.rect.colliderect(defender.rect):
 
+        if (fireball.rect.colliderect(defender.rect) and not defender.is_burrowed):
             damage = FIREBALL_DAMAGE
 
             if defender.blocking:
@@ -153,9 +179,6 @@ def update_fireballs():
 
 # Restart game
 def reset_game():
-
-    global game_over, winner
-
     p1.health = 100
     p2.health = 100
 
@@ -163,6 +186,12 @@ def reset_game():
     p2.rect.topleft = (650, GROUND - 90)
 
     for player in [p1, p2]:
+        player.is_burrowed = False
+        player.burrow_timer = 0
+        player.burrow_cooldown = 0
+
+        player.lunge_timer = 0
+        player.lunge_cooldown = 0
 
         player.velocity_y = 0
         player.on_ground = True
@@ -240,6 +269,20 @@ while running:
             if event.key == pygame.K_i:
                 p2.gravity_special()
 
+            # Player 1 burrow
+            if event.key == pygame.K_z:
+                p1.burrow()
+
+            if event.key == pygame.K_x:
+                p1.lunge()
+
+            # Player 2 burrow
+            if event.key == pygame.K_n:
+                p2.burrow()
+
+            if event.key == pygame.K_m:
+                p2.lunge()
+
         # Restart
         if event.type == pygame.KEYDOWN and game_over:
 
@@ -261,6 +304,7 @@ while running:
         # Check attacks
         check_attack(p1, p2)
         check_attack(p2, p1)
+
 
         # Update projectiles
         update_fireballs()

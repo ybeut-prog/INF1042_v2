@@ -6,15 +6,38 @@ from settings import *
 
 class Player:
 
-    def __init__(self, x, color, controls, facing):
+    def __init__(self, x, color, controls, facing, character_type="standard"):
 
         self.rect = pygame.Rect(x, GROUND - 90, 50, 90)
-
+        self.character_type = character_type
         self.color = color
         self.controls = controls
         self.health = 100
         self.speed = PLAYER_SPEED
 
+        # Character type
+        self.character_type = character_type
+
+        # Character stats
+        if character_type == "burrower":
+            self.punch_reach = 110
+            self.kick_reach = 65
+            self.punch_damage = 10
+            self.kick_damage = 8
+        else:
+            self.punch_reach = 65
+            self.kick_reach = 85
+            self.punch_damage = 10
+            self.kick_damage = 15
+
+        # Burrow ability
+        self.is_burrowed = False
+        self.burrow_timer = 0
+        self.burrow_cooldown = 0
+
+        # Lunge ability
+        self.lunge_timer = 0
+        self.lunge_cooldown = 0
         self.velocity_y = 0
         self.on_ground = True
         self.facing = facing
@@ -52,6 +75,36 @@ class Player:
         if self.special_cooldown == 0:
             self.low_gravity_timer = SPECIAL_DURATION
             self.special_cooldown = SPECIAL_COOLDOWN
+
+    # Burrow underground
+    def burrow(self):
+
+        if (
+                self.character_type == "burrower"
+                and self.burrow_cooldown == 0
+                and self.on_ground
+                and not self.blocking
+                and self.attack_timer == 0
+                and not self.is_burrowed
+        ):
+            self.is_burrowed = True
+            self.burrow_timer = BURROW_DURATION
+            self.burrow_cooldown = BURROW_COOLDOWN
+
+            self.rect.bottom = GROUND
+
+    # Lunge forward
+    def lunge(self):
+
+        if (
+                self.character_type == "burrower"
+                and self.lunge_cooldown == 0
+                and not self.is_burrowed
+                and not self.blocking
+                and self.attack_timer == 0
+        ):
+            self.lunge_timer = LUNGE_DURATION
+            self.lunge_cooldown = LUNGE_COOLDOWN
 
     def shoot_fireball(self):
 
@@ -93,12 +146,49 @@ class Player:
         if self.hit_flash > 0:
             self.hit_flash -= 1
 
+        if self.burrow_cooldown > 0:
+            self.burrow_cooldown -= 1
+
+        if self.lunge_cooldown > 0:
+            self.lunge_cooldown -= 1
+
         # Movement
         if keys[self.controls["left"]]:
             dx -= self.speed
 
         if keys[self.controls["right"]]:
             dx += self.speed
+
+        # Underground movement
+        if self.is_burrowed:
+
+            self.burrow_timer -= 1
+
+            if keys[self.controls["left"]]:
+                self.rect.x -= 3
+
+            if keys[self.controls["right"]]:
+                self.rect.x += 3
+
+            self.rect.left = max(0, self.rect.left)
+            self.rect.right = min(WIDTH, self.rect.right)
+
+            if self.burrow_timer <= 0:
+                self.is_burrowed = False
+                self.rect.bottom = GROUND
+                self.velocity_y = 0
+
+            return
+
+        # Lunge movement
+        if self.lunge_timer > 0:
+            self.rect.x += self.facing * LUNGE_DISTANCE
+            self.lunge_timer -= 1
+
+            self.rect.left = max(0, self.rect.left)
+            self.rect.right = min(WIDTH, self.rect.right)
+
+            return
 
         # Cannot walk while attacking or blocking
         if self.attack_timer > 0 or self.blocking:
@@ -132,7 +222,24 @@ class Player:
             self.on_ground = False
 
     # Draw player using Pygame shapes
+
     def draw(self, screen):
+        # Draw underground character
+        if self.is_burrowed:
+            pygame.draw.ellipse(
+                screen,
+                (110, 75, 45),
+                (self.rect.centerx - 30, GROUND - 12, 60, 24)
+            )
+
+            pygame.draw.circle(
+                screen,
+                (145, 100, 55),
+                (self.rect.centerx, GROUND - 5),
+                7
+            )
+
+            return
 
         x = self.rect.centerx
         bottom = self.rect.bottom
@@ -284,16 +391,32 @@ class Player:
             )
 
         # Feet
-        pygame.draw.circle(
-            screen, leg_color,
-            (x - 12 + int(swing), bottom), 6
-        )
+        if self.attack_timer > 0 and self.attack_type == "kick":
 
-        pygame.draw.circle(
-            screen, leg_color,
-            (x + 12 - int(swing), bottom), 6
-        )
+            # Foot follows the kicking leg
+            pygame.draw.circle(
+                screen, leg_color,
+                (x + self.facing * 48, hip_y + 5), 7
+            )
 
+            # Other foot stays on the ground
+            pygame.draw.circle(
+                screen, leg_color,
+                (x - 10, bottom), 6
+            )
+
+        else:
+
+            # Normal walking feet
+            pygame.draw.circle(
+                screen, leg_color,
+                (x - 12 + int(swing), bottom), 6
+            )
+
+            pygame.draw.circle(
+                screen, leg_color,
+                (x + 12 - int(swing), bottom), 6
+            )
 
 # Fireball class
 class Fireball:
