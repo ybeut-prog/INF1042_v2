@@ -1,31 +1,50 @@
 import math
+import pygame
 from settings import *
 
 
 class Player:
     def __init__(self, x, color, controls, facing, character_type="standard"):
-        self.knockback = 0
-        self.can_fireball = character_type != "burrower"
-        self.can_use_gravity = character_type != "burrower"
 
+        self.knockback = 0
         self.rect = pygame.Rect(x, GROUND - 90, 50, 90)
         self.character_type = character_type
         self.color = color
         self.controls = controls
-        self.health = 100
-        self.max_health = 100
         self.speed = PLAYER_SPEED
 
-        if character_type == "burrower":
+        # Default stats
+        self.health = 100
+        self.max_health = 100
+
+        if character_type == "scrapper":
+            self.health = 60
+            self.max_health = 60
+            self.punch_damage = 25
+            self.kick_damage = 30
+            self.punch_reach = 70
+            self.kick_reach = 90
+
+        elif character_type == "burrower":
             self.punch_reach = 110
             self.kick_reach = 65
             self.punch_damage = 10
             self.kick_damage = 8
+
         else:
             self.punch_reach = 65
             self.kick_reach = 85
             self.punch_damage = 10
             self.kick_damage = 15
+
+        # Abilities
+        self.can_use_gravity = character_type == "standard"
+        self.can_fireball = character_type == "standard"
+
+        # Parry
+        self.parry_timer = 0
+        self.parry_cooldown = 0
+        self.parry_damage = 20
 
         self.is_burrowed = False
         self.burrow_timer = 0
@@ -49,6 +68,8 @@ class Player:
         self.low_gravity_timer = 0
         self.special_cooldown = 0
         self.fireball_cooldown = 0
+
+
 
     def attack(self, kind):
         if self.cooldown == 0 and not self.blocking and not self.is_burrowed:
@@ -74,6 +95,15 @@ class Player:
             self.burrow_cooldown = BURROW_COOLDOWN
             self.rect.bottom = GROUND
 
+    def parry(self):
+        if (self.character_type == "scrapper"
+                and self.parry_cooldown == 0
+                and self.attack_timer == 0
+                and not self.blocking):
+            self.parry_timer = 12
+            self.parry_cooldown = 90
+
+
     def lunge(self):
         if (self.character_type == "burrower" and self.lunge_cooldown == 0
                 and not self.is_burrowed and not self.blocking and self.attack_timer == 0):
@@ -97,9 +127,19 @@ class Player:
 
             if abs(self.knockback) < 0.5:
                 self.knockback = 0
-        for attr in ("cooldown", "fireball_cooldown", "special_cooldown", "low_gravity_timer",
-                     "attack_timer", "hit_flash", "burrow_cooldown", "lunge_cooldown"):
-            value = getattr(self, attr)
+        for attr in (
+                "cooldown",
+                "fireball_cooldown",
+                "special_cooldown",
+                "low_gravity_timer",
+                "attack_timer",
+                "hit_flash",
+                "burrow_cooldown",
+                "lunge_cooldown",
+                "parry_timer",
+                "parry_cooldown"
+        ):
+            value = getattr(self, attr, 0)
             if value > 0:
                 setattr(self, attr, value - 1)
 
@@ -159,6 +199,7 @@ class Player:
             pygame.draw.circle(screen, (145, 100, 55), (self.rect.centerx, GROUND - 5), 7)
             return
 
+
         x = self.rect.centerx
         bottom = self.rect.bottom
         body_color = WHITE if self.hit_flash > 0 else self.color
@@ -166,6 +207,17 @@ class Player:
         leg_color = WHITE if self.hit_flash > 0 else (35, 35, 45)
         direction = self.facing
         swing = math.sin(self.walk_frame) * 15
+
+        if self.parry_timer > 0:
+            pygame.draw.circle(
+                screen,
+                CYAN,
+                (self.rect.centerx, self.rect.bottom - 45),
+                55,
+                5
+            )
+
+            # Keep the rest of your drawing code below
 
         head_y = bottom - 76
         shoulder_y = bottom - 57
@@ -186,12 +238,14 @@ class Player:
                                (x + direction * arm_length, shoulder_y - 5), 7)
             pygame.draw.line(screen, body_color, (x, shoulder_y),
                              (x - direction * 20, shoulder_y + 15), 9)
+
         elif self.blocking:
             pygame.draw.line(screen, body_color, (x - 8, shoulder_y),
                              (x + direction * 18, shoulder_y - 22), 10)
             pygame.draw.line(screen, body_color, (x + 8, shoulder_y),
                              (x + direction * 25, shoulder_y - 8), 10)
             pygame.draw.circle(screen, YELLOW, (x + direction * 22, shoulder_y - 15), 5)
+
         else:
             pygame.draw.line(screen, body_color, (x - 10, shoulder_y),
                              (x - 22 + swing, bottom - 35), 9)
@@ -211,6 +265,31 @@ class Player:
                              (x + 12 - swing, bottom), 11)
             pygame.draw.circle(screen, leg_color, (x - 12 + int(swing), bottom), 6)
             pygame.draw.circle(screen, leg_color, (x + 12 - int(swing), bottom), 6)
+        if self.character_type == "burrower":
+            if self.lunge_cooldown == 0:
+                status = "READY TO LUNGE"
+                color = GREEN
+            else:
+                status = ""
+
+            if status:
+                font = pygame.font.SysFont(None, 22)
+                text = font.render(status, True, color)
+                screen.blit(text, (x - text.get_width() // 2, bottom - 125))
+
+        # Parry status
+        if self.character_type == "scrapper":
+            if self.parry_cooldown == 0:
+                status = "PREPARED TO PARRY"
+                font = pygame.font.SysFont(None, 22)
+                text = font.render(status, True, CYAN)
+                screen.blit(text, (x - text.get_width() // 2, bottom - 125))
+        #LOW GRAVITY status
+        if self.character_type == "standard":
+            if self.special_cooldown == 0:
+                font = pygame.font.SysFont(None, 22)
+                text = font.render("READY TO USE GRAVITY", True, CYAN)
+                screen.blit(text, (x - text.get_width() // 2, bottom - 145))
 
 
 class Fireball:
@@ -340,9 +419,11 @@ class Boss:
                     self.slam_has_hit = True
 
     def draw(self, screen):
-        body = WHITE if self.hit_flash > 0 else (190, 35, 55) if self.rage else self.color
         x = self.rect.centerx
         bottom = self.rect.bottom
+
+        body = WHITE if self.hit_flash > 0 else (190, 35, 55) if self.rage else self.color
+
 
         # Slam warning ring while the boss winds up.
         if self.slam_windup > 0:
