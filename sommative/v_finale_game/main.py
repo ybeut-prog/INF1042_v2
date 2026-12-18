@@ -14,7 +14,6 @@ print(
     "Player Two: Arrow Keys\n"
     "Player One kicks: G | punches: F\n"
     "Player Two kicks: L | punches: K\n"
-    "Player One parry: C | Player Two parry: COMMA"
 )
 
 
@@ -325,6 +324,7 @@ def reset_game():
 
     else:
         boss.reset()
+
 
         # Keep boss difficulty based on Player 1's wins
         boss.set_difficulty(Player_1_Wins)

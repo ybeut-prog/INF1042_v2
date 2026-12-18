@@ -411,6 +411,7 @@ class Boss:
         self.slam_windup = 0
         self.slam_active = 0
         self.slam_has_hit = False
+        self.stun_timer = 0
 
     def set_difficulty(self, wins):
         self.difficulty_level = wins
@@ -435,7 +436,7 @@ class Boss:
         self.hit_flash = 0
         self.rage = False
         self.walk_frame = 0
-
+        self.stun_timer = 0
         self.slam_windup = 0
         self.slam_active = 0
         self.slam_has_hit = False
@@ -447,6 +448,7 @@ class Boss:
 
     def update(self, target, fireballs):
         if self.health <= 0:
+            self.stun_timer -= 1
             return
 
         if self.health <= BOSS_RAGE_HEALTH and not self.rage:
@@ -533,14 +535,23 @@ class Boss:
                 if (abs(target.rect.centerx - self.rect.centerx) <= BOSS_SLAM_RANGE
                         and target.rect.bottom >= GROUND - 10):
 
-                    damage = (
-                        BOSS_RAGE_SLAM_DAMAGE
-                        if self.rage
-                        else BOSS_SLAM_DAMAGE
-                    )
+                    # Check if player successfully parries
+                    if target.parry_timer > 0:
 
-                    target.health = max(0, target.health - damage)
-                    target.hit_flash = 10
+                        # Successful parry!
+                        self.stun_timer = 90
+                        self.slam_active = 0
+
+                    else:
+                        damage = (
+                            BOSS_RAGE_SLAM_DAMAGE
+                            if self.rage
+                            else BOSS_SLAM_DAMAGE
+                        )
+
+                        target.health = max(0, target.health - damage)
+                        target.hit_flash = 10
+
                     self.slam_has_hit = True
 
     def draw(self, screen):
