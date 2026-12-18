@@ -448,8 +448,8 @@ class Boss:
         pygame.draw.circle(screen, YELLOW, (x - self.facing * 13, bottom - 135), 6)
         pygame.draw.line(screen, body, (x - 35, bottom - 95), (x - 65, bottom - 42), 19)
         pygame.draw.line(screen, body, (x + 35, bottom - 95), (x + 65, bottom - 42), 19)
-        pygame.draw.line(screen, DARK_PURPLE, (x - 20, bottom - 25), (x - 28, bottom), 20)
-        pygame.draw.line(screen, DARK_PURPLE, (x + 20, bottom - 25), (x + 28, bottom), 20)
+        pygame.draw.line(screen, DARK_PURPLE+Boss_Color_Change, (x - 20, bottom - 25), (x - 28, bottom), 20)
+        pygame.draw.line(screen, DARK_PURPLE+Boss_Color_Change, (x + 20, bottom - 25), (x + 28, bottom), 20)
         if self.rage:
             pygame.draw.circle(screen, ORANGE, (x, bottom - 100), 75, 4)
             rage_text = pygame.font.SysFont(None, 28).render("RAGE", True, RED)

@@ -1,13 +1,15 @@
-
+#add freeze frame abilites to (parry) and (menu) and add score and make boss progression
 import sys
 import pygame
 from settings import *
 from player import Player, Fireball, Boss
+#372, is where menu draw will be
 
 pygame.init()
+print("To move: \nPlayer One: WASD, \nPlayer Two: Arrow Keys "
+      "\nOne's kicks: G\nOne's punches: F "
+      "\nTwo's kicks: L\nTwo's punches: K ")
 
-print("To move: \nPlayer One: WASD, \nPlayer Two: Arrow Keys\nBurrower 1: Z to burrow, X to lunge\nBurrower 2: N to burrow, M to lunge"
-      "\nStandard 1: Q to fireball, E to reduce gravity \nStandard 2: O to fireball, I to reduce gravity\nScrapper 1: Parry is C\nScrapper 2: Parry is Commakey ")
 
 
 
@@ -35,10 +37,22 @@ def choose_character(player_number):
         print("3. Scrapper")
         choice = input("Your choice: ").strip()
         if choice == "1":
+            if player_number == 1:
+                print("Q to fireball, E to reduce gravity")
+            else:
+                print("O to fireball, I to reduce gravity")
             return "standard"
         if choice == "2":
+            if player_number == 1:
+                print("Z to burrow, X to lunge")
+            else:
+                print("N to burrow, M to lunge")
             return "burrower"
         if choice == "3":
+            if player_number == 1:
+                print("Parry is C")
+            else:
+                print("Parry is Commakey")
             return"scrapper"
         print("Invalid choice. Enter 1 or 2 or 3.")
 
@@ -48,12 +62,21 @@ p1_type = choose_character(1)
 p2_type = choose_character(2) if mode == "normal" else None
 
 
+# -------------------- PAUSE SCREEN --------------------
+
+
+
+
+
+
 # -------------------- CREATE FIGHTERS --------------------
 
 FONT, SMALL_FONT = create_fonts()
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("Ultimate Fighters")
 clock = pygame.time.Clock()
+
+
 
 p1_controls = {
     "left": pygame.K_a,
@@ -82,9 +105,13 @@ else:
     p2 = None
     boss = Boss(WIDTH - 300)
 
+
+
 fireballs = []
 game_over = False
 winner = ""
+paused = False
+return_to_menu = False
 
 
 def health_bar(x, y, health, color, max_health=100, width=300):
@@ -92,11 +119,14 @@ def health_bar(x, y, health, color, max_health=100, width=300):
     fill_width = max(0, width * health / max_health)
     pygame.draw.rect(screen, color, (x, y, fill_width, 25))
     pygame.draw.rect(screen, (25, 25, 25), (x, y, width, 25), 2)
-
+hitstop = 0
+HITSTOP_DURATION = 8
 def apply_hit(attacker, defender, damage, block_damage=2):
 
     # Successful parry
     if getattr(defender, "parry_timer", 0) > 0:
+        global hitstop
+        hitstop = HITSTOP_DURATION
         defender.parry_timer = 0
 
         attacker.health = max(0, attacker.health - defender.parry_damage)
@@ -177,6 +207,7 @@ def reset_game():
     p1.rect.topleft = (200, GROUND - 90)
     reset_player_state(p1)
 
+
     if mode == "normal":
         p2.health = p2.max_health
         p2.rect.topleft = (WIDTH - 190, GROUND - 90)
@@ -184,10 +215,27 @@ def reset_game():
     else:
         boss.reset()
 
-    fireballs.clear()
+    fireballs = []
+
+    # Score
+    Player_1_Wins = 0
+    Player_2_Wins = 0
+    Boss_Wins = 0
+    Round = 1
+
+    # Boss progression colours
+    Boss_Colors = [
+        DARK_PURPLE,
+        PURPLE,
+        BLUE,
+        RED,
+        ORANGE
+    ]
+
     game_over = False
     winner = ""
-
+    paused = False
+    return_to_menu = False
 
 def reset_player_state(player):
     player.parry_timer = 0
@@ -220,10 +268,27 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
+        if event.type == pygame.KEYDOWN:
 
-        if event.type == pygame.KEYDOWN and not game_over:
+            if paused:
+                if event.key == pygame.K_y:
+                    pygame.quit()
+                    sys.exit()
+
+                elif event.key == pygame.K_m:
+                    return_to_menu = True
+                    running = False
+
+                elif event.key == pygame.K_ESCAPE:
+                    paused = False
+
+            elif not game_over:
+                if event.key == pygame.K_ESCAPE:
+                    paused = True
+        if event.type == pygame.KEYDOWN and not game_over and not paused:
             if event.key == p1_controls["parry"]:
                 p1.parry()
+
 
             if mode == "normal":
                 if event.key == p2_controls["parry"]:
@@ -264,13 +329,41 @@ while running:
 
         if event.type == pygame.KEYDOWN and game_over and event.key == pygame.K_r:
             reset_game()
+            Round += 1
+        if event.type == pygame.KEYDOWN and game_over and event.key == pygame.K_y:
+            pygame.quit()
+            sys.exit()
 
-    if not game_over:
-        keys = pygame.key.get_pressed()
-        p1.update(keys)
+    # GAME UPDATES
+    if not game_over and not paused:
+
+        if hitstop > 0:
+            hitstop -= 1
+
+        else:
+            keys = pygame.key.get_pressed()
+
+            p1.update(keys)
+
+            if mode == "normal":
+                p2.update(keys)
+
+                p1.facing = 1 if p1.rect.centerx < p2.rect.centerx else -1
+                p2.facing = -p1.facing
+
+                # CHECK PUNCHES AND KICKS
+                check_attack(p1, p2)
+                check_attack(p2, p1)
+
+            else:
+                boss.update(p1, fireballs)
+
+                p1.facing = 1 if p1.rect.centerx < boss.rect.centerx else -1
+
+                # CHECK PLAYER ATTACKS AGAINST BOSS
+                check_attack(p1, boss)
 
         if mode == "normal":
-            p2.update(keys)
             p1.facing = 1 if p1.rect.centerx < p2.rect.centerx else -1
             p2.facing = -p1.facing
             check_attack(p1, p2)
@@ -341,13 +434,17 @@ while running:
     # Arena and floor
     pygame.draw.rect(screen, GREEN, (0, GROUND, WIDTH, HEIGHT - GROUND))
 
+
     # Health bars and labels
     health_bar(40, 30, p1.health, BLUE, p1.max_health)
     screen.blit(SMALL_FONT.render("PLAYER 1", True, ORANGE), (40, 5))
+    screen.blit(SMALL_FONT.render(f"WINS : {Player_1_Wins}", True, BLUE_POINTS), (160, 5))
 
     if mode == "normal":
         health_bar(WIDTH - 340, 30, p2.health, RED, p2.max_health)
         screen.blit(SMALL_FONT.render("PLAYER 2", True, ORANGE), (WIDTH - 180, 5))
+        screen.blit(SMALL_FONT.render(f"WINS : {Player_2_Wins}", True, BLUE_POINTS), (WIDTH - 290, 5))
+        screen.blit(FONT.render(f"Round:{Round}", True, YELLOW), (WIDTH/2, 60))
         if p1.low_gravity_timer > 0:
             screen.blit(SMALL_FONT.render("LOW GRAVITY!", True, CYAN), (40, 65))
         if p2.low_gravity_timer > 0:
@@ -355,8 +452,11 @@ while running:
         p2.draw(screen)
     else:
         health_bar(WIDTH - 540, 30, boss.health, PURPLE, boss.max_health, 500)
+        boss_color = Boss_Colors[min(Player_1_Wins, len(Boss_Colors) - 1)]
+        boss.color = boss_color
         boss_label = "BOSS - RAGE MODE" if boss.rage else "BOSS"
-        screen.blit(SMALL_FONT.render(boss_label, True, RED if boss.rage else DARK_PURPLE),
+        screen.blit(SMALL_FONT.render(f"LOSES : {Boss_Wins}", True, RED), (290, 5))
+        screen.blit(SMALL_FONT.render(boss_label, True, boss_color),
                     (WIDTH - 540, 5))
         if p1.low_gravity_timer > 0:
             screen.blit(SMALL_FONT.render("LOW GRAVITY!", True, CYAN), (40, 65))
@@ -372,8 +472,29 @@ while running:
         screen.blit(result, (WIDTH // 2 - result.get_width() // 2, 200))
         restart = SMALL_FONT.render("Press R to restart", True, ORANGE)
         screen.blit(restart, (WIDTH // 2 - restart.get_width() // 2, 260))
+        end_it = SMALL_FONT.render("Press Y to QUIT", True, RED)
+        screen.blit(end_it, (WIDTH // 2 - restart.get_width() // 2, 300))
+
+    if paused:
+        overlay = pygame.Surface((WIDTH, HEIGHT))
+        overlay.set_alpha(180)
+        overlay.fill((0, 0, 0))
+        screen.blit(overlay, (0, 0))
+
+        title = FONT.render("PAUSED", True, YELLOW)
+        resume = SMALL_FONT.render("ESC - Resume", True, WHITE)
+        menu_text = SMALL_FONT.render("M - Return to Character Selection", True, WHITE)
+        quit_text = SMALL_FONT.render("Y - Quit Game", True, RED)
+
+        screen.blit(title, (WIDTH // 2 - title.get_width() // 2, 300))
+        screen.blit(resume, (WIDTH // 2 - resume.get_width() // 2, 380))
+        screen.blit(menu_text, (WIDTH // 2 - menu_text.get_width() // 2, 430))
+        screen.blit(quit_text, (WIDTH // 2 - quit_text.get_width() // 2, 490))
+
 
     pygame.display.flip()
 
-pygame.quit()
-sys.exit()
+if return_to_menu:
+    pygame.quit()
+    import os
+    os.execl(sys.executable, sys.executable, *sys.argv)
