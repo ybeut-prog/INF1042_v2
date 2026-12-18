@@ -624,12 +624,16 @@ while running:
             ),
             (WIDTH - 290, 5)
         )
-
+        pause_text = SMALL_FONT.render("ESC - PAUSE", True, GRAY)
         screen.blit(
-            FONT.render(f"ROUND: {Round}", True, YELLOW),
-            (WIDTH // 2, 60)
+            pause_text,
+            (WIDTH // 2 - pause_text.get_width() // 2, 35)
         )
-
+        round_text = FONT.render(f"ROUND: {Round}", True, YELLOW)
+        screen.blit(
+            round_text,
+            (WIDTH // 2 - round_text.get_width() // 2, 60)
+        )
         if p1.low_gravity_timer > 0:
             screen.blit(
                 SMALL_FONT.render("LOW GRAVITY!", True, CYAN),
